@@ -51,6 +51,11 @@ separate when citing it:
 - **The AI layer is read-only.** Sanitized telemetry, a strict schema and an
   offline evaluation scaffold are implemented and tested. No real dataset,
   reviewed labels or measured classifier accuracy exists yet.
+- **Defensive log comparison is available offline.** `analysis.detection_compare`
+  matches reviewed lab windows to sanitized defender alerts and reports
+  detections, misses, false-alarm windows, latency and unmatched alert
+  candidates. It does not collect logs or control the toolkit; no measured
+  results exist until reviewed lab data is supplied.
 - The historical report's original numerical scores are **not** adopted as
   validated results (see [`reports/README.md`](./reports/README.md)).
 
@@ -109,7 +114,8 @@ python3 -m analysis.evaluate \
 
 Telemetry is written to `telemetry/<run-id>/events.jsonl` (git-ignored).
 See [`analysis/README.md`](./analysis/README.md) for the event contract
-and the current research status.
+and the current research status, including the defensive detection comparison
+input format and report command.
 
 ---
 

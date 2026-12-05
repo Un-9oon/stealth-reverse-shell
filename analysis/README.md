@@ -208,6 +208,53 @@ The synthetic fixtures cannot test H1. They only prove that the data,
 feature, split, model and metric plumbing work. H1 requires real lab runs
 and independently reviewed oracle labels.
 
+## Defensive detection comparison
+
+`analysis.detection_compare` compares **reviewed lab test windows** with
+sanitized, normalized defender alerts. It is an offline reporting tool: it
+does not collect endpoint logs, launch tests, or control a listener. Do not
+put raw event messages, process names, command lines, hostnames, IPs, or
+credentials in these files.
+
+Create one JSON object per line in a test-window file:
+
+```json
+{"run_id":"lab-a","case_id":"case-001","start_ms":1000,"end_ms":5000,"expected_alert":true,"category":"SECURITY_EVENT","reviewed":true}
+{"run_id":"lab-a","case_id":"case-002","start_ms":6000,"end_ms":9000,"expected_alert":false,"category":"PROCESS_ACTIVITY","reviewed":true}
+```
+
+`start_ms` and `end_ms` are milliseconds from the same lab-run clock origin
+used for alert timestamps. `expected_alert` must be assigned by a reviewer;
+use benign control windows with `false` to measure false alarms. The only
+accepted categories are `PROCESS_ACTIVITY`, `NETWORK_ACTIVITY`,
+`POLICY_ALERT`, `SECURITY_EVENT`, and `OTHER`.
+
+Export defender logs separately as sanitized alert JSONL:
+
+```json
+{"run_id":"lab-a","alert_id":"alert-001","observed_ms":2400,"category":"SECURITY_EVENT","source":"defender-a"}
+```
+
+`source` is an opaque tool label. The comparator matches by run, exact
+category, and timestamp within a reviewed window. Each alert can match only
+one window. Unmatched alerts are listed for analyst review; they are not
+automatically asserted to be false positives. Example invocation:
+
+```bash
+python3 -m analysis.detection_compare \
+  --windows lab-data/reviewed_windows.jsonl \
+  --alerts lab-data/sanitized_alerts.jsonl \
+  --out lab-data/detection_report.json
+```
+
+The report includes detection rate, miss rate, false-positive rate over
+benign control windows, mean alert latency, per-window outcomes, and
+unmatched alert candidates. A successful match shows temporal/category
+association, not proof that the test caused the alert. Report clock alignment,
+review process, sample counts, and data source alongside any research result.
+Synthetic inputs are useful for checking formatting only and are not measured
+defensive performance.
+
 ### Boundaries
 
 - The model is **read-only**: no execution, routing, reconnect or
