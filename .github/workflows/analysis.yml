@@ -16,3 +16,12 @@ jobs:
         run: python -m compileall -q analysis
       - name: Run telemetry and schema tests
         run: python -m unittest discover -s analysis/tests -t . -v
+      - name: Validate synthetic recording
+        run: python -m analysis.validate analysis/lab/fixtures/synthetic_events.jsonl
+      - name: Run offline evaluation smoke test
+        run: >-
+          python -m analysis.evaluate
+          --events analysis/lab/fixtures/synthetic_events.jsonl
+          --oracle analysis/lab/oracle/synthetic_oracle.jsonl
+          --model rules
+          --out /tmp/report.json

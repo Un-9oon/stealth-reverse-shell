@@ -78,9 +78,9 @@ Secret canaries absent before storage/export; interleaved tasks never mixed; no 
 
 This is a candidate research contribution, not confirmed global novelty. The original Word report is historical; use the revised PDF and Markdown with this handover. No trained accuracy or robustness result is established yet.
 
-## Implemented foundation (branch `feat/telemetry-outcome-logging`)
+## Implemented foundation (branches `feat/telemetry-outcome-logging`, `feat/outcome-classifier-scaffold`)
 
-Milestone 1 is partially complete:
+Milestones 1–4 now have a tested scaffold:
 
 - `analysis/schema.py` — closed `ers.outcome.input.v1` event contract,
   forbidden-field rejection, bucket mapping and sequence invariants.
@@ -90,11 +90,23 @@ Milestone 1 is partially complete:
   bearer token, single-session gate, loopback bind behind Tor, and
   sanitized event emission.
 - `analysis/validate.py` — read-only validator CLI.
-- `analysis/tests/` — 30 stdlib tests covering schema, recorder, auth and
-  validation.
-- `ERS/listener.py` and `ERS-W/listener.py` now use the bridge.
+- `analysis/features.py` — task windows and the fixed 25-feature vector.
+- `analysis/dataset.py` — separate oracle loader, join audit and
+  harmless-task gate.
+- `analysis/rules.py` — explicit rules and majority baselines.
+- `analysis/model.py` — pure-Python multinomial logistic regression and
+  an optional scikit-learn GBT adapter.
+- `analysis/split.py` — session/machine-grouped splits and leave-one-
+  group-out folds.
+- `analysis/metrics.py` — per-class precision/recall/F1, macro-F1,
+  coverage, risk, false-success, calibration and risk-coverage.
+- `analysis/evaluate.py` — offline evaluation CLI.
+- `analysis/lab/make_synthetic.py` — deterministic synthetic fixtures
+  explicitly marked as non-evidence.
+- `analysis/tests/` — 68 stdlib tests.
 
-Still **not** implemented: oracle fixtures, a reviewed dataset, feature
-extraction, rules/logistic/GBT models, grouped splits, calibration and
-evaluation. Those require real lab runs and independently reviewed
-labels; the pipeline must not fabricate them.
+Still **not** implemented: a real reviewed dataset, real oracle labels,
+held-out machine/collection-period evaluation and a measured report.
+Those require actual lab runs and independent review; the pipeline must
+not fabricate them. Synthetic results must never be presented as measured
+performance.

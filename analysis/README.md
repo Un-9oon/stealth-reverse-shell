@@ -6,10 +6,12 @@ This directory implements the **data contract** from
 read-only: nothing here executes commands, selects tasks, controls a
 listener or changes evasion.
 
-> **Status.** Telemetry recording, schema validation and the shared
-> listener bridge are implemented and tested. The classifier, dataset,
-> oracle fixtures and evaluation are **not** implemented yet; no accuracy
-> claim is made.
+> **Status.** Telemetry, schema validation, the shared listener bridge,
+> task-window features, explicit rules, majority baseline, a pure-Python
+> logistic-regression classifier, an optional scikit-learn GBT adapter,
+> grouped splits, metrics and an evaluation CLI are implemented and
+> tested. The committed fixtures are **synthetic**. No real dataset,
+> reviewed oracle or measured performance exists yet.
 
 ---
 
@@ -120,6 +122,62 @@ second command before a prompt closes the previous window with
 
 ---
 
+## Offline evaluation
+
+The pipeline is deliberately offline. It never opens a socket.
+
+```bash
+# Rules baseline
+python3 -m analysis.evaluate \
+  --events analysis/lab/fixtures/synthetic_events.jsonl \
+  --oracle analysis/lab/oracle/synthetic_oracle.jsonl \
+  --model rules
+
+# Majority baseline
+python3 -m analysis.evaluate ... --model majority
+
+# Learned models
+python3 -m analysis.evaluate ... --model logreg
+python3 -m analysis.evaluate ... --model gbt   # requires scikit-learn
+```
+
+Useful flags: `--test-size 0.3`, `--seed 42`, `--threshold 0.45`,
+`--out report.json`.
+
+The report contains:
+
+- `evidence_status` — `SYNTHETIC_FIXTURE_ONLY`, `MIXED_DO_NOT_REPORT_AS_MEASURED` or `LAB_DATA`;
+- `coverage` / `risk` — how many tasks were predicted and how often those predictions were wrong;
+- `false_success_rate` and `incorrect_success_claim_proportion`;
+- per-class precision/recall/F1, confusion matrix and macro-F1;
+- calibration bins and a risk-versus-coverage curve;
+- every frozen prediction with its evidence event IDs.
+
+### Synthetic fixtures
+
+`analysis/lab/make_synthetic.py` writes deterministic fixtures for six
+sessions across three machines. They exist to prove the pipeline and the
+tests. Every oracle record is marked `"source": "synthetic"` and
+`"harmless_task": true`; the evaluator refuses to present synthetic
+results as measured evidence.
+
+### What each model may do
+
+| Model | Training | Notes |
+|---|---|---|
+| `rules` | none | Conservative; never infers `EXECUTION_FAILED` from missing output |
+| `majority` | label prior | Lower bound; predicted class only |
+| `logreg` | standardised features | Pure Python; deterministic full-batch GD |
+| `gbt` | optional scikit-learn | Unavailable without the package; reported as such |
+
+### Leakage rules
+
+Splits group by `machine_id | collection_period | session_id`. The same
+session can never appear on both sides. Labels are loaded only after
+features are extracted, and IDs are never model inputs.
+
+---
+
 ## Tests
 
 Zero third-party test dependencies:
@@ -135,6 +193,22 @@ permissions, idempotent close, auth checks and the validator CLI.
 ---
 
 ## Research contract
+
+### Falsifiable hypothesis
+
+**H1.** On held-out machines and collection periods, a classifier trained
+on permitted observations improves macro-F1 and the false-success rate
+over explicit rules for tasks with incomplete evidence, while abstaining
+when the observations are insufficient.
+
+**H0.** Rules are at least as good; the benchmark is still a valid
+contribution because it measures the limit.
+
+The synthetic fixtures cannot test H1. They only prove that the data,
+feature, split, model and metric plumbing work. H1 requires real lab runs
+and independently reviewed oracle labels.
+
+### Boundaries
 
 - The model is **read-only**: no execution, routing, reconnect or
   listener-control authority.

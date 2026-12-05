@@ -7,7 +7,7 @@
   "core": "Existing ERS Linux and ERS-W Windows framework remains the controlled-lab experimental foundation",
   "ai_feature_count": 1,
   "ai_feature": "Read-only session/task outcome classification",
-  "status": "Telemetry foundation implemented; classifier training and evaluation not started",
+  "status": "Telemetry and offline evaluation scaffold implemented; real dataset, training and held-out evaluation not started",
   "first_delivery": "Offline post-session analysis",
   "research_question": "Can a classifier infer actual controlled assessment outcomes from incomplete operator observations better than explicit rules on held-out lab machines?",
   "novelty": "Candidate contribution requiring broader literature review and measured evidence",
