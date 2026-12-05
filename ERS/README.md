@@ -32,7 +32,7 @@ If one process is killed, the other detects it and exits cleanly.
 
 | Technique | Description |
 |-----------|-------------|
-| XOR String Obfuscation | All sensitive strings encoded at compile time (key `0xA7`) — zero plaintext leaks |
+| XOR String Obfuscation | Sensitive strings are encoded at compile time with key `0xA7`; verify the produced binary with `strings` on your own build |
 | Binary Scrubbing | Post-build patching removes BoringSSL, TLS, Rust, and build path strings |
 | Process Masquerading | `PR_SET_NAME` + `argv[0]` rewrite to look like GNOME daemons (`gsd-color`, `tracker-miner-fs`, `evolution-calendar`) |
 | Anti-Core Dump | `RLIMIT_CORE=0` + `PR_SET_DUMPABLE=0` prevents memory dumps |
@@ -47,9 +47,9 @@ If one process is killed, the other detects it and exits cleanly.
 
 | Feature | Description |
 |---------|-------------|
-| WSS over TLS 1.3 | WebSocket Secure with BoringSSL — zero plaintext C2 data |
+| WSS over TLS 1.3 | WebSocket Secure with BoringSSL — C2 traffic is carried inside TLS |
 | Empty SNI | No hostname leak in TLS ClientHello |
-| Tor Hidden Service | Built-in `.onion` routing — attacker IP never exposed |
+| Tor Hidden Service | Built-in `.onion` routing — avoids exposing the operator's direct IP in Tor mode |
 | SOCKS5 Proxy Chain | Multi-hop proxy support for attribution protection |
 | Exponential Backoff | 5s → 5min reconnect with 30% jitter (anti-pattern detection) |
 | Auto-Reconnect | Infinite reconnection loop — survives network drops |
@@ -58,7 +58,7 @@ If one process is killed, the other detects it and exits cleanly.
 
 | Feature | Description |
 |---------|-------------|
-| In-Process Builtins | 12 commands (`id`, `whoami`, `pwd`, `ls`, `cat`, `env`, `ps`, `hostname`, `uname`, `ifconfig`, `netstat`, `stat`) — zero `fork`/`exec` |
+| In-Process Builtins | 12 commands (`id`, `whoami`, `pwd`, `ls`, `cat`, `env`, `ps`, `hostname`, `uname`, `ifconfig`, `netstat`, `stat`) handled without `fork`/`exec` |
 | LOLBin Chain | `systemd-run` → `nsenter` → `script` — clean process trees |
 | Namespace Injection | `ptrace`-based execution in other process contexts |
 | Fallback Script Exec | XOR-decoded `/bin/sh` with `HISTFILE=/dev/null` |
@@ -179,6 +179,11 @@ ERS/
 
 ## Stealth Audit Results
 
+> **Author self-assessment.** The table below is a local rubric run by the
+> author. Tool versions, dates and lab configuration are not recorded, so it
+> is not a reproducible detection-rate measurement. Do not cite it as
+> validated evidence.
+
 | # | Check | Result |
 |---|-------|--------|
 | 1 | Sensitive strings (tool names, paths, commands) | ✅ PASS — XOR encoded |
@@ -192,9 +197,14 @@ ERS/
 | 9 | Runtime string leaks (`ltrace`/`strace`) | ✅ PASS — no plaintext |
 | 10 | Network capture (PCAP analysis) | ✅ PASS — TLS 1.3, no leaks |
 
-**Stealth Score: 95/100 (Grade A+)**
+**Local rubric score: 95/100** — author self-assessment, not a standardized
+or independently verified result.
 
 ### Detection Matrix
+
+> These are undated single-host spot checks, not a measurement. A product
+> passing or failing once says nothing about detection rate across versions
+> or configurations.
 
 | Security Product | Static | Runtime | Network |
 |-----------------|--------|---------|---------|
@@ -249,6 +259,10 @@ This kills listeners, implants, masqueraded processes, frees ports 443/4443, and
 
 ## License
 
-For **educational and authorized security research purposes only.**
+Released under the [MIT License](../LICENSE). Use is limited to authorized
+security testing and controlled-lab research; see
+[`SECURITY.md`](../SECURITY.md).
 
-Unauthorized access to computer systems is a criminal offense. Always obtain explicit written permission before testing. The developers are not responsible for any misuse or damage caused by this tool.
+Unauthorized access to computer systems is a criminal offense. Always obtain
+explicit written permission before testing. The developers are not
+responsible for any misuse or damage caused by this tool.
