@@ -1,0 +1,7 @@
+# Dependencies are reproduced with `npm ci` from package-lock.json.
+node_modules/
+
+# Local Wrangler state and generated relay configuration (contains secrets).
+.wrangler/
+.env
+.env.local

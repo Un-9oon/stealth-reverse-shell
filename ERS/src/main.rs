@@ -55,7 +55,9 @@ fn xor_decode_stack<const N: usize>(encoded: &[u8; N]) -> [u8; N] {
     out
 }
 
-const ENC_DEFAULT_IP: [u8; 62] = xor_encode(b"htaws5zgxla4md6o4jeuto7ru2yafsbhfcbgdn63jbk3o5ert6zmplid.onion");
+// Placeholder only. build.sh / setup.sh replace it with the operator's
+// hidden-service address; never commit a real onion address.
+const ENC_DEFAULT_IP: [u8; 62] = xor_encode(b"exampleexampleexampleexampleexampleexampleexampleexample.onion");
 const ENC_DEFAULT_PORT: [u8; 3] = xor_encode(b"443");
 const ENC_SNI_DOMAIN: [u8; 22] = xor_encode(b"cdn-wss.cloudflare.com");
 
@@ -66,7 +68,7 @@ const ENC_SNI_DOMAIN: [u8; 22] = xor_encode(b"cdn-wss.cloudflare.com");
 const PROXY_MODE: u8 = 0; // Mode 0 for direct connection testing
 const ENC_TOR_ADDR_BASE: [u8; 10] = xor_encode(b"127.0.0.1:");
 // For proxy chain mode, set these to your first-hop redirector
-const ENC_PROXY_ADDR: [u8; 14] = xor_encode(b"192.168.85.204");
+const ENC_PROXY_ADDR: [u8; 14] = xor_encode(b"192.0.2.11    ");
 const ENC_PROXY_PORT: [u8; 4] = xor_encode(b"1080");
 
 // Auto Tor setup strings

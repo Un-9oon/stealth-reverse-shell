@@ -1,0 +1,18 @@
+# Normalize text files to LF so shell scripts and Python work on every host.
+* text=auto eol=lf
+
+# Binary artifacts: never diff or merge them as text.
+*.pdf binary
+*.docx binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.res binary
+
+# Reports and handover documents are documentation, not source code.
+docs/** linguist-documentation
+reports/** linguist-documentation
+FYP_Report.* linguist-documentation
