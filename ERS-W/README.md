@@ -1,10 +1,14 @@
 # Evasive Reverse Shell — Windows (ERS-W)
 
-A fully evasive WSS reverse shell implant for Windows, written in Rust, designed for **authorized security research and penetration testing** in controlled lab environments.
+An evasion-focused WSS reverse shell implant for Windows, written in Rust, designed for **authorized security research and penetration testing** in controlled lab environments.
 
 > **DISCLAIMER:** This tool is intended for authorized security testing, CTF challenges, and educational purposes only. Unauthorized use against systems you do not own or have explicit permission to test is illegal.
 
-## Stealth Rating: 24/24
+## Author self-assessment: 24/24
+
+> This checklist is a local, author-run rubric. Tool versions, dates and lab
+> configuration are not recorded; it is not a statistical detection-rate
+> measurement. Treat it as a design note, not validated evidence.
 
 | # | Check | Status |
 |---|-------|--------|
@@ -40,7 +44,7 @@ A fully evasive WSS reverse shell implant for Windows, written in Rust, designed
 | Technique | Description |
 |-----------|-------------|
 | **XOR String Obfuscation** | All sensitive strings encoded at compile time (key=0xAB) |
-| **Binary Patching** | 494 post-build patches scrub rustls/TLS/OpenSSL/build path strings |
+| **Binary Patching** | Same-length post-build scrubber replaces rustls/TLS/OpenSSL/build-path strings |
 | **Sandbox Detection** | 6-check weighted scoring: process count, uptime, analysis tools, disk, RAM, username |
 | **Anti-Debug** | `IsDebuggerPresent()` — exits silently if debugger attached |
 | **Process Masquerade** | Console title set to "Windows Update Host" |
@@ -111,7 +115,7 @@ bash build.sh
 |------|---------|
 | `src/main.rs` | Implant source code |
 | `build.sh` | Build + binary scrub script |
-| `scrub.py` | 494-patch same-length binary patcher |
+| `scrub.py` | Same-length binary patcher (119 replacement classes) |
 | `listener.py` | WSS C2 listener (same as ERS) |
 | `win_rev_shell_wss.exe` | Pre-built scrubbed binary (2.2 MB) |
 
@@ -133,13 +137,17 @@ bash build.sh
 
 ## Companion Projects
 
-| Project | Platform | Stealth | Description |
-|---------|----------|---------|-------------|
+| Project | Platform | Author rating | Description |
+|---------|----------|---------------|-------------|
 | [ERS](../ERS) | Linux | 20/20 | WSS reverse shell |
 | **ERS-W** (this) | Windows | 24/24 | WSS reverse shell |
 | [SPES](https://github.com/Un-9oon/stealth-privesc) | Linux | 20/20 | Privilege escalation scanner |
 | [SPES-W](https://github.com/Un-9oon/stealth-privesc) | Windows | 24/24 | Privilege escalation scanner |
 
+Ratings are local author self-assessments, not independent measurements.
+
 ## License
 
-For educational and authorized security research purposes only.
+Released under the [MIT License](../LICENSE). Use is limited to authorized
+security testing and controlled-lab research; see
+[`SECURITY.md`](../SECURITY.md).
