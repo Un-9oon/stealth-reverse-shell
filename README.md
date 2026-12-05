@@ -76,4 +76,6 @@ Built and tested in:
 
 ## License
 
-For educational and authorized security research purposes only.
+Released under the [MIT License](./LICENSE). The toolkit is intended for
+authorized security testing and controlled-lab research only; see
+[`SECURITY.md`](./SECURITY.md) for responsible-use and disclosure policy.

@@ -1,0 +1,60 @@
+name: repo-hygiene
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Shell syntax
+        run: |
+          bash -n deploy.sh
+          for script in ERS/*.sh ERS-W/*.sh relay/*.sh; do
+            echo "checking $script"
+            bash -n "$script"
+          done
+
+      - name: Python syntax
+        run: >-
+          python -m compileall -q
+          ERS/listener.py ERS-W/listener.py relay/listener_relay.py
+
+      - name: Rust manifests parse (ERS)
+        working-directory: ERS
+        run: cargo metadata --no-deps --format-version 1 > /dev/null
+
+      - name: Rust manifests parse (ERS-W)
+        working-directory: ERS-W
+        run: cargo metadata --no-deps --format-version 1 > /dev/null
+
+      - name: No vendored dependencies
+        run: |
+          if git ls-files | grep -q 'node_modules/'; then
+            echo "::error::node_modules must not be committed; use npm ci"
+            exit 1
+          fi
+
+      - name: No private keys, certificates or account files
+        run: |
+          if git ls-files | grep -Eq '(^|/)(cert|key)\.pem$|wrangler-account\.json$'; then
+            echo "::error::secret-bearing file is tracked"
+            exit 1
+          fi
+
+      - name: No hardcoded auth tokens
+        run: |
+          if git grep -n -I -E 'AUTH_TOKEN[[:space:]]*=[[:space:]]*"[A-Za-z0-9]{8,}"' -- . ; then
+            echo "::error::read the token from the environment instead"
+            exit 1
+          fi

@@ -204,10 +204,10 @@ deploy_relay() {
 
     cd "$relay_dir"
 
-    # Install wrangler if needed
+    # Install wrangler from the lockfile if needed
     if ! command -v wrangler &>/dev/null; then
         echo -e "  ${Y}[*]${N} Installing wrangler..."
-        npm install --silent 2>/dev/null || true
+        npm ci --silent 2>/dev/null || true
     fi
 
     # Check auth
@@ -216,10 +216,9 @@ deploy_relay() {
         npx wrangler login || { echo -e "  ${R}[-]${N} Login failed"; cd "$ROOT"; return 1; }
     fi
 
-    # Patch worker with auth token (generate random one each deploy)
+    # Generate a shared token; it is stored as a Worker secret, not in source.
     local auth_token
     auth_token=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 20)
-    sed -i "s|const AUTH_TOKEN = \"[^\"]*\";|const AUTH_TOKEN = \"${auth_token}\";|" src/worker.js
     echo -e "  ${G}[+]${N} Generated relay auth token"
 
     # Deploy (don't let set -e kill the script)
@@ -243,10 +242,20 @@ deploy_relay() {
     RELAY_DOMAIN=$(echo "$worker_url" | sed 's|https://||')
     echo -e "  ${G}[+]${N} Worker deployed: ${G}${RELAY_DOMAIN}${N}"
 
-    # Patch listener_relay.py with correct URL and token
-    sed -i "s|WORKER_URL = \"[^\"]*\"|WORKER_URL = \"wss://${RELAY_DOMAIN}/?r=l\"|" "$relay_dir/listener_relay.py"
-    sed -i "s|AUTH_TOKEN = \"[^\"]*\"|AUTH_TOKEN = \"${auth_token}\"|" "$relay_dir/listener_relay.py"
-    echo -e "  ${G}[+]${N} Patched listener_relay.py with URL + auth token"
+    # Store the token as a Worker secret; never write it into source.
+    if printf '%s' "$auth_token" | npx wrangler secret put RELAY_TOKEN >/dev/null 2>&1; then
+        echo -e "  ${G}[+]${N} Stored RELAY_TOKEN as a Worker secret"
+    else
+        echo -e "  ${Y}[!]${N} Could not store the secret; run: npx wrangler secret put RELAY_TOKEN"
+    fi
+
+    # Write listener configuration beside the relay (git-ignored, mode 0600).
+    cat > "$relay_dir/.env" <<EOF
+ERS_RELAY_URL=wss://${RELAY_DOMAIN}/?r=l
+ERS_RELAY_TOKEN=${auth_token}
+EOF
+    chmod 600 "$relay_dir/.env"
+    echo -e "  ${G}[+]${N} Wrote relay/.env (mode 0600)"
 
     cd "$ROOT"
 }
