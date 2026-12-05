@@ -77,3 +77,24 @@ Do not claim these paths already exist. Adapt naming to the inspected repository
 Secret canaries absent before storage/export; interleaved tasks never mixed; no oracle leakage; invalid schema rejected; unavailable model never triggers agent actions; evidence references valid; committed analysis records recover; held-out groups and duplicates audited; report clearly separates predictions from truth.
 
 This is a candidate research contribution, not confirmed global novelty. The original Word report is historical; use the revised PDF and Markdown with this handover. No trained accuracy or robustness result is established yet.
+
+## Implemented foundation (branch `feat/telemetry-outcome-logging`)
+
+Milestone 1 is partially complete:
+
+- `analysis/schema.py` — closed `ers.outcome.input.v1` event contract,
+  forbidden-field rejection, bucket mapping and sequence invariants.
+- `analysis/telemetry.py` — append-only JSONL recorder, per-run IDs,
+  per-session task windows and a no-op session for `--no-telemetry`.
+- `analysis/bridge.py` — shared listener bridge: TLS loading, optional
+  bearer token, single-session gate, loopback bind behind Tor, and
+  sanitized event emission.
+- `analysis/validate.py` — read-only validator CLI.
+- `analysis/tests/` — 30 stdlib tests covering schema, recorder, auth and
+  validation.
+- `ERS/listener.py` and `ERS-W/listener.py` now use the bridge.
+
+Still **not** implemented: oracle fixtures, a reviewed dataset, feature
+extraction, rules/logistic/GBT models, grouped splits, calibration and
+evaluation. Those require real lab runs and independently reviewed
+labels; the pipeline must not fabricate them.
