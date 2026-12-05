@@ -53,6 +53,32 @@ python3 listener.py 443
 
 ---
 
+## Outcome telemetry (AI foundation)
+
+The listeners can record **sanitized** session events for the read-only
+outcome-analysis pipeline described in `PROJECT_SPEC.json`. This is the
+data layer only: it never records command text, raw output, credentials,
+environment dumps or destination identities, and it never gives the
+analysis layer control over a session.
+
+```bash
+# Linux listener (telemetry on by default)
+python3 ERS/listener.py 443 --run-id lab-2026-12-05
+
+# Windows listener, plain ws for an isolated lab
+python3 ERS-W/listener.py 4443 --notls --run-id lab-2026-12-05
+
+# Validate a recording before using it
+python3 -m analysis.validate telemetry/lab-2026-12-05/events.jsonl
+python3 -m unittest discover -s analysis/tests -t .
+```
+
+Telemetry is written to `telemetry/<run-id>/events.jsonl` (git-ignored).
+See [`analysis/README.md`](./analysis/README.md) for the event contract
+and the current research status.
+
+---
+
 ## Companion Project
 
 | Repository | Description |
