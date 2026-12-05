@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sessions = {e.get("session_id") for e in events if isinstance(e.get("session_id"), str)}
     tasks = {
-        e.get("task_id")
+        (e.get("run_id"), e.get("session_id"), e.get("task_id"))
         for e in events
         if isinstance(e.get("task_id"), str) and e.get("event_type") == "TASK_START"
     }

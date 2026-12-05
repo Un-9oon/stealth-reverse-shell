@@ -99,6 +99,12 @@ python3 ERS-W/listener.py 4443 --notls --run-id lab-2026-12-05
 # Validate a recording before using it
 python3 -m analysis.validate telemetry/lab-2026-12-05/events.jsonl
 python3 -m unittest discover -s analysis/tests -t .
+
+# Offline evaluation on the committed synthetic fixture (not measured evidence)
+python3 -m analysis.evaluate \
+  --events analysis/lab/fixtures/synthetic_events.jsonl \
+  --oracle analysis/lab/oracle/synthetic_oracle.jsonl \
+  --model rules
 ```
 
 Telemetry is written to `telemetry/<run-id>/events.jsonl` (git-ignored).

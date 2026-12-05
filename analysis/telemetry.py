@@ -172,10 +172,10 @@ class SessionRecorder:
         self.emit(EventType.TASK_START)
         return self._task_id
 
-    def end_task(self) -> None:
+    def end_task(self, *, socket_closed: Optional[bool] = None) -> None:
         if self._task_id is None:
             return
-        self.emit(EventType.TASK_END)
+        self.emit(EventType.TASK_END, socket_closed=socket_closed)
         self._task_id = None
         self._window_id = None
 
@@ -213,7 +213,7 @@ class SessionRecorder:
     def close(self) -> None:
         if self._closed:
             return
-        self.end_task()
+        self.end_task(socket_closed=True)
         self.emit(EventType.SESSION_CLOSE, socket_closed=True)
         self._closed = True
 
@@ -269,7 +269,7 @@ class NullSession:
     def begin_task(self, task_id: Optional[str] = None, window_id: Optional[str] = None) -> str:
         return task_id or "disabled"
 
-    def end_task(self) -> None:
+    def end_task(self, *, socket_closed: Optional[bool] = None) -> None:
         return None
 
     def command_dispatched(self) -> None:
