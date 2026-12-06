@@ -1,5 +1,8 @@
 # Outcome telemetry and analysis foundation
 
+The formal AI definition, data flow, authority boundary and FYP wording are
+documented in [`docs/AI_ARCHITECTURE.md`](../docs/AI_ARCHITECTURE.md).
+
 This directory implements the **data contract** from
 [`PROJECT_SPEC.json`](../PROJECT_SPEC.json) and
 [`docs/AI_HANDOVER.md`](../docs/AI_HANDOVER.md). It is deliberately
