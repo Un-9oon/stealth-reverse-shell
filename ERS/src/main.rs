@@ -480,8 +480,7 @@ fn builtin_id() -> Vec<u8> {
 
     // Groups
     let mut groups = [0u32; 64];
-    let ngroups: libc::c_int = 64;
-    unsafe { libc::getgroups(ngroups, groups.as_mut_ptr()); }
+    let ngroups: libc::c_int = unsafe { libc::getgroups(64, groups.as_mut_ptr()) };
     if ngroups > 0 {
         result.push_str(" groups=");
         for i in 0..ngroups as usize {
