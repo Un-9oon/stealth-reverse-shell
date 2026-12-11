@@ -600,7 +600,7 @@ fn connect_and_run(conn_count: u64) -> Result<(), Box<dyn std::error::Error>> {
 
     let info = gather_system_info();
     dbg_log(&format!("WS: sending info ({} bytes)", info.len()));
-    ws.send(tungstenite::Message::Text(info))?;
+    ws.send(tungstenite::Message::Text(info.into()))?;
     dbg_log("WS: info sent, entering command loop");
 
     let session_limit = SESSION_MIN_MS
@@ -620,7 +620,7 @@ fn connect_and_run(conn_count: u64) -> Result<(), Box<dyn std::error::Error>> {
                 if cmd.is_empty() { continue; }
                 let response = handle_command(&cmd);
                 let padded = pad_response(&response);
-                ws.send(tungstenite::Message::Text(padded))?;
+                ws.send(tungstenite::Message::Text(padded.into()))?;
             }
             tungstenite::Message::Close(_) => break,
             tungstenite::Message::Ping(d) => { ws.send(tungstenite::Message::Pong(d))?; }
