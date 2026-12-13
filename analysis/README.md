@@ -193,6 +193,31 @@ The tests cover schema rejection (unknown/forbidden fields, type
 confusion), bucket mapping, sequence invariants, recorder file
 permissions, idempotent close, auth checks and the validator CLI.
 
+## Automated demo pipeline
+
+Train the model once from reviewed lab data and export a portable JSON
+artifact. During a demo, the read-only automation waits for an events file to
+stop changing, validates it, loads the artifact, predicts each task window,
+and writes a JSON report. It does not start a listener or execute a command.
+
+```bash
+python3 -m analysis.train_model \
+  --events reviewed/events.jsonl \
+  --oracle reviewed/oracle.jsonl \
+  --out models/outcome-logreg.json
+
+python3 -m analysis.auto_pipeline \
+  --events telemetry/<run-id>/events.jsonl \
+  --model models/outcome-logreg.json \
+  --out reports/<run-id>-predictions.json
+```
+
+The second command waits until the telemetry file is quiet for three seconds,
+then produces predictions automatically. Adjust `--quiet-seconds` and
+`--timeout` for the lab setup. A stable file only means collection stopped; it
+does not prove that a task succeeded. The report remains subject to human
+review and separately recorded labels.
+
 ---
 
 ## Research contract

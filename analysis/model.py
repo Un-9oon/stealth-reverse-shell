@@ -8,7 +8,9 @@ separate oracle set.
 from __future__ import annotations
 
 import math
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterable, Sequence
 
 from .dataset import Example
@@ -210,6 +212,75 @@ class TrainedClassifier:
             "threshold": self.threshold,
             "backend": type(self.classifier).__name__,
         }
+
+    def save(self, path: str | Path) -> None:
+        """Save a portable artifact for prediction-only demo runs.
+
+        Logistic regression and the constant fallback are intentionally
+        supported.  The optional sklearn backend is kept training-only until
+        an explicit, versioned serialization format is selected.
+        """
+        if isinstance(self.classifier, SoftmaxRegression):
+            classifier = {
+                "kind": "softmax-regression",
+                "n_classes": self.classifier.n_classes,
+                "weights": self.classifier.weights,
+                "biases": self.classifier.biases,
+            }
+        elif isinstance(self.classifier, ConstantClassifier):
+            classifier = {
+                "kind": "constant",
+                "label": self.classifier.label,
+                "n_classes": self.classifier.n_classes,
+            }
+        else:
+            raise ModelError("portable artifacts currently support logreg only")
+        artifact = {
+            "schema_version": "ers.outcome.model.v1",
+            "model_id": self.model_id,
+            "classes": [label.value for label in self.classes],
+            "features": list(FEATURE_NAMES),
+            "threshold": self.threshold,
+            "scaler": {"means": self.scaler.means, "scales": self.scaler.scales},
+            "classifier": classifier,
+        }
+        Path(path).write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: str | Path) -> "TrainedClassifier":
+        try:
+            artifact = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ModelError(f"cannot load model artifact {path}: {exc}") from exc
+        if artifact.get("schema_version") != "ers.outcome.model.v1":
+            raise ModelError("unsupported model artifact schema")
+        if artifact.get("features") != list(FEATURE_NAMES):
+            raise ModelError("model artifact features do not match this analysis version")
+        classes = tuple(Outcome(value) for value in artifact.get("classes", []))
+        scaler_data = artifact.get("scaler", {})
+        scaler = Standardizer()
+        scaler.means = [float(value) for value in scaler_data.get("means", [])]
+        scaler.scales = [float(value) for value in scaler_data.get("scales", [])]
+        if len(scaler.means) != len(FEATURE_NAMES) or len(scaler.scales) != len(FEATURE_NAMES):
+            raise ModelError("invalid scaler in model artifact")
+        data = artifact.get("classifier", {})
+        if data.get("kind") == "softmax-regression":
+            classifier: object = SoftmaxRegression(int(data["n_classes"]))
+            classifier.weights = [[float(value) for value in row] for row in data["weights"]]
+            classifier.biases = [float(value) for value in data["biases"]]
+        elif data.get("kind") == "constant":
+            classifier = ConstantClassifier(int(data["label"]), int(data["n_classes"]))
+        else:
+            raise ModelError("unsupported classifier in model artifact")
+        if not classes or len(classes) != len(classifier.biases if isinstance(classifier, SoftmaxRegression) else range(classifier.n_classes)):
+            raise ModelError("invalid classes in model artifact")
+        return cls(
+            model_id=str(artifact.get("model_id", "unknown")),
+            classes=classes,
+            scaler=scaler,
+            classifier=classifier,
+            threshold=float(artifact.get("threshold", 0.45)),
+        )
 
 
 def train_classifier(
