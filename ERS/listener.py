@@ -62,17 +62,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def resolve_host(explicit: str | None) -> str:
     if explicit:
         return explicit
-    return "127.0.0.1" if ONION_HOSTNAME.exists() else "0.0.0.0"
+    return "0.0.0.0"
 
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     host = resolve_host(args.host)
-    if args.host is None:
-        if host == "127.0.0.1":
-            print("[*] Tor hidden-service marker found; binding loopback only.")
-        else:
-            print("[*] No Tor marker; binding all interfaces for lab/direct mode.")
+    print(f"[*] Listening on wss://{host}:{args.port}")
 
     config = ListenerConfig(
         host=host,
